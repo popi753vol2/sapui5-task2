@@ -106,12 +106,20 @@ sap.ui.define([
                     aSelectedContexts.length > 0
                 );
             },
-            async openDialog() {
+            async onAddProduct() {
+                await this.getProductDialog().open();
+            },
+
+            async onEditProduct(oEvent) {
+                const oProductContext = oEvent.getSource().getBindingContext("odataV2");
+                await this.getProductDialog().open(oProductContext);
+            },
+
+            getProductDialog() {
                 if (!this._addProductDialog) {
                     this._addProductDialog = AddProductDialog.create(this.getView());
                 }
-
-                await this._addProductDialog.open();
+                return this._addProductDialog;
             }
 
         });

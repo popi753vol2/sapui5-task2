@@ -16,8 +16,8 @@ sap.ui.define([
             const oDataV2Model = oView.getModel("odataV2");
 
             const oDialogController = {
-                
-                onSaveNewProduct() {
+
+                onSaveProduct() {
                     const oData = oDialog.getModel("newProduct").getData();
 
                     const sName = oData.Name.trim();
@@ -35,8 +35,12 @@ sap.ui.define([
                     const sSupplier = String(oData.Supplier || "").trim();
                     const iSupplierId = Number(sSupplier);
 
-                    const bReleaseDateIsValid = oReleaseDate instanceof Date;
-                    const bDiscontinuedDateIsValid = oDiscontinuedDate instanceof Date;
+                    const oNewProductModel = oDialog.getModel("newProduct");
+                    const oPreviousValidation = oNewProductModel.getProperty("/validation");
+                    const bReleaseDateIsValid = this.isValidDate(oReleaseDate) &&
+                        oPreviousValidation.ReleaseDate.valueState !== ValueState.Error;
+                    const bDiscontinuedDateIsValid = this.isValidDate(oDiscontinuedDate) &&
+                        oPreviousValidation.DiscontinuedDate.valueState !== ValueState.Error;
 
                     const aValidation = [
                         ["Name", Boolean(sName), "addFieldRequired"],
@@ -48,7 +52,6 @@ sap.ui.define([
                         ["Category", Boolean(sCategory) && Number.isInteger(iCategoryId), "addFieldRequired"],
                         ["Supplier", Boolean(sSupplier) && Number.isInteger(iSupplierId), "addFieldRequired"]
                     ];
-                    const oNewProductModel = oDialog.getModel("newProduct");
                     const oValidation = {};
                     let bIsValid = true;
 
@@ -64,13 +67,30 @@ sap.ui.define([
 
                     const sCategoryPath = oDataV2Model.createKey("/Categories", { ID: iCategoryId });
                     const sSupplierPath = oDataV2Model.createKey("/Suppliers", { ID: iSupplierId });
+                    const bCategoryExists = Boolean(oDataV2Model.getProperty(sCategoryPath));
+                    const bSupplierExists = Boolean(oDataV2Model.getProperty(sSupplierPath));
 
-                    if (!bIsValid || !oDataV2Model.getProperty(sCategoryPath) || !oDataV2Model.getProperty(sSupplierPath)) {
-                        MessageBox.error(oBundle.getText("addValidationMessage", [oBundle.getText("product")]));
+                    if (!bCategoryExists) {
+                        oNewProductModel.setProperty("/validation/Category", {
+                            valueState: ValueState.Error,
+                            valueStateText: oBundle.getText("addFieldRequired")
+                        });
+                    }
+                    if (!bSupplierExists) {
+                        oNewProductModel.setProperty("/validation/Supplier", {
+                            valueState: ValueState.Error,
+                            valueStateText: oBundle.getText("addFieldRequired")
+                        });
+                    }
+
+                    if (!bIsValid) {
+                        MessageBox.error(oData.isEdit
+                            ? oBundle.getText("editValidationMessage", [oBundle.getText("product")])
+                            : oBundle.getText("addValidationMessage", [oBundle.getText("product")]));
                         return;
                     }
 
-                    oDataV2Model.create("/Products", {
+                    const oProduct = {
                         Name: sName,
                         Description: sDescription,
                         ReleaseDate: oReleaseDate,
@@ -83,27 +103,62 @@ sap.ui.define([
                         Supplier: {
                             ID: oDataV2Model.getProperty(sSupplierPath + "/ID")
                         }
-                    }, {
+                    };
+                    const oCallbacks = {
                         success: () => {
-                            MessageToast.show(oBundle.getText("addRecordsSuccess", [oBundle.getText("product")]));
+                            MessageToast.show(oData.isEdit
+                                ? oBundle.getText("editRecordsSuccess", [oBundle.getText("product")])
+                                : oBundle.getText("addRecordsSuccess", [oBundle.getText("product")]));
                             oDialog.close();
                         },
                         error: (oError) => {
                             MessageBox.error(
                                 oError && oError.message ||
-                                oBundle.getText("addProductFailed")
+                                oBundle.getText(oData.isEdit ? "editRecordsFailed" : "addRecordsFailed", [
+                                    oBundle.getText("product")])
                             );
                         }
-                    });
+                    };
+
+                    if (oData.isEdit) {
+                        oDataV2Model.update(oData.path, oProduct, {
+                            ...oCallbacks
+                        });
+                    } else {
+                        oDataV2Model.create("/Products", oProduct, oCallbacks);
+                    }
                 },
 
-                onCancelAddProduct() {
+                isProductFieldValid(sField, vValue) {
+                    if (sField === "ReleaseDate" || sField === "DiscontinuedDate") {
+                        return this.isValidDate(vValue);
+                    }
+
+                    const sValue = String((vValue === null || vValue === undefined) ? "" : vValue).trim();
+                    const nValue = Number(sValue);
+                    if (sField === "Rating") {
+                        return Boolean(sValue) && Number.isInteger(nValue) && nValue >= 0;
+                    }
+                    if (sField === "Price") {
+                        return Boolean(sValue) && !Number.isNaN(nValue) && nValue >= 0;
+                    }
+                    if (sField === "Category" || sField === "Supplier") {
+                        return Boolean(sValue) && Number.isInteger(nValue);
+                    }
+                    return Boolean(sValue);
+                },
+
+                isValidDate(oDate) {
+                    return oDate instanceof Date && !Number.isNaN(oDate.getTime());
+                },
+
+                onCancelProductDialog() {
                     oDialog.close();
                 }
             };
 
             return {
-                async open() {
+                async open(oProductContext) {
                     if (!oDialog) {
                         oDialog = await Fragment.load({
                             name: "project.view.fragments.AddProductDialogV2",
@@ -112,23 +167,27 @@ sap.ui.define([
                         oView.addDependent(oDialog);
                     }
 
+                    const oProduct = oProductContext && oProductContext.getObject();
+
                     oDialog.setModel(new JSONModel({
-                        Name: "",
-                        Description: "",
-                        ReleaseDate: "",
-                        DiscontinuedDate: "",
-                        Rating: NaN,
-                        Price: NaN,
-                        Category: "",
-                        Supplier: "",
+                        Name: oProduct ? oProduct.Name : "",
+                        Description: oProduct ? oProduct.Description : "",
+                        ReleaseDate: oProduct ? oProduct.ReleaseDate : "",
+                        DiscontinuedDate: oProduct ? oProduct.DiscontinuedDate : "",
+                        Rating: oProduct ? oProduct.Rating : NaN,
+                        Price: oProduct ? oProduct.Price : NaN,
+                        Category: oProductContext ? String(oProductContext.getProperty("Category/ID") || "") : "",
+                        Supplier: oProductContext ? String(oProductContext.getProperty("Supplier/ID") || "") : "",
+                        isEdit: Boolean(oProductContext),
+                        path: oProductContext ? oProductContext.getPath() : "",
                         validation: {}
                     }), "newProduct");
-                    this.clearAddProductValidation();
+                    this.clearProductValidation();
                     oDialog.open();
                     return oDialog;
                 },
 
-                clearAddProductValidation() {
+                clearProductValidation() {
                     const oValidation = {};
                     ["Name", "Description", "ReleaseDate", "DiscontinuedDate", "Rating", "Price", "Category", "Supplier"].forEach((sField) => {
                         oValidation[sField] = {
