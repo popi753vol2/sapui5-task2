@@ -128,12 +128,7 @@ sap.ui.define([
                         name: "project.view.fragments.AddProductDialogV2"
                     });
 
-                    this.oDialog.setModel(new JSONModel({
-                        selectedCategoryId: oProductContext ? String(oProductContext.getProperty("Category/ID") || "") : "",
-                        selectedSupplierId: oProductContext ? String(oProductContext.getProperty("Supplier/ID") || "") : "",
-                        bEditMode: Boolean(oProductContext),
-                        validation: {}
-                    }), "odataV2DialogUi");
+                    this.oDialog.setModel(new JSONModel({}), "odataV2DialogUi");
                 }
 
                 this.oDialog.getModel("odataV2DialogUi").setData({
