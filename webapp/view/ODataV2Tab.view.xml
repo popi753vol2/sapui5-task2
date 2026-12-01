@@ -17,6 +17,7 @@
                     id="productNameFilter"
                     width="25%"
                     showSearchButton="false"
+                    value="{odataV2Ui>/searchQuery}"
                     placeholder="{i18n>productNameFilterPlaceholder}" 
                     liveChange=".onFilterProducts"
                      />

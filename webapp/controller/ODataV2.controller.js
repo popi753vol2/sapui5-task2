@@ -16,12 +16,13 @@ sap.ui.define([
             onInit() {
                 this.getView().setModel(new JSONModel({
                     hasSelection: false,
-                    isDeleting: false
+                    isDeleting: false,
+                    searchQuery: ""
                 }), "odataV2Ui");
             },
 
             onFilterProducts(oEvent) {
-                const sQuery = oEvent.getParameter("newValue");
+                const sQuery = this.getModel("odataV2Ui").getProperty("/searchQuery");
 
                 clearTimeout(this._filterTimeout);
                 this._filterTimeout = setTimeout(() => {
