@@ -16,6 +16,12 @@ sap.ui.define([
         formatter: Formatter,
 
         onInit() {
+            if (this.byId("mainTabBar")) {
+                const oRouter = this.getOwnerComponent().getRouter();
+                oRouter.getRoute("RouteTab").attachPatternMatched(this.onTabRouteMatched, this);
+                oRouter.getRoute("RouteMain").attachPatternMatched(this.onDefaultRouteMatched, this);
+            }
+
             const aBooks = [
                 {
                     ID: "1",
@@ -94,6 +100,7 @@ sap.ui.define([
 
             const oUiModel = new JSONModel({
                 hasSelection: false,
+                selectedTab: "jsonModel",
                 filters: {
                     title: "",
                     genre: ""
@@ -101,6 +108,32 @@ sap.ui.define([
             });
 
             this.getView().setModel(oUiModel, "ui");
+        },
+
+        onDefaultRouteMatched() {
+            this.getOwnerComponent().getRouter().navTo("RouteTab", {
+                tabKey: "jsonModel"
+            }, true);
+        },
+
+        onTabRouteMatched(oEvent) {
+            const sTabKey = oEvent.getParameter("arguments").tabKey;
+            const aTabKeys = ["jsonModel", "odataV2Model", "odataV4Model"];
+
+            if (!aTabKeys.includes(sTabKey)) {
+                this.getOwnerComponent().getRouter().navTo("RouteTab", {
+                    tabKey: "jsonModel"
+                }, true);
+                return;
+            }
+
+            this.getView().getModel("ui").setProperty("/selectedTab", sTabKey);
+        },
+
+        onTabSelect(oEvent) {
+            this.getOwnerComponent().getRouter().navTo("RouteTab", {
+                tabKey: oEvent.getParameter("key")
+            });
         },
 
         onSelectionChange(oEvent) {
