@@ -3,9 +3,11 @@ sap.ui.define([
     "sap/ui/model/json/JSONModel",
     "sap/ui/core/library",
     "sap/m/MessageBox",
-    "sap/m/MessageToast"
+    "sap/m/MessageToast",
+    "sap/ui/model/Filter",
+    "sap/ui/model/FilterOperator"
 ],
-    (BaseController, JSONModel, coreLibrary, MessageBox, MessageToast) => {
+    (BaseController, JSONModel, coreLibrary, MessageBox, MessageToast, Filter, FilterOperator) => {
 
         const ValueState = coreLibrary.ValueState;
 
@@ -14,8 +16,25 @@ sap.ui.define([
             onInit() {
                 this.getView().setModel(new JSONModel({
                     hasSelection: false,
-                    isDeleting: false
+                    isDeleting: false,
+                    searchQuery: ""
                 }), "odataV2Ui");
+            },
+
+            onFilterProducts(oEvent) {
+                const sQuery = this.getModel("odataV2Ui").getProperty("/searchQuery");
+
+                clearTimeout(this._filterTimeout);
+                this._filterTimeout = setTimeout(() => {
+                    const aFilters = sQuery
+                        ? [new Filter("Name", FilterOperator.Contains, sQuery)]
+                        : [];
+
+                oEvent.getSource().getParent().getParent().getBinding("items")
+                        .filter(aFilters);
+                       
+                }, 250);
+
             },
 
             onSelectionChange(oEvent) {

@@ -8,11 +8,19 @@
         mode="MultiSelect"
         selectionChange=".onSelectionChange"
         items="{path: 'odataV2>/Products', parameters: {expand: 'Category,Supplier'}}"
-        noDataText="{i18n>ProductsNoData}">
+        noDataText="{i18n>productsNoData}">
 
         <headerToolbar>
             <Toolbar id="_IDGenToolbar1">
-                <Title id="_IDGenTitle1" text="{i18n>booksTableTitle}" />
+                <Title id="_IDGenTitle1" text="{i18n>productsTableTitle}" />
+                <SearchField 
+                    id="productNameFilter"
+                    width="25%"
+                    showSearchButton="false"
+                    value="{odataV2Ui>/searchQuery}"
+                    placeholder="{i18n>productNameFilterPlaceholder}" 
+                    liveChange=".onFilterProducts"
+                     />
                  <Button id="addRecordButtonV2"
                     text="{i18n>addRecord}"
                     icon="sap-icon://add"
