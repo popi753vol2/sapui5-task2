@@ -48,7 +48,10 @@
 
         </columns>
         <items>
-            <ColumnListItem id="_IDGenColumnListItem1">
+            <ColumnListItem
+                id="_IDGenColumnListItem1"
+                type="Navigation"
+                press=".onProductPress">
                 <cells>
                     <Text id="_IDGenText19" text="{odataV2>ID}" />
                     <Text id="_IDGenText20" text="{odataV2>Name}" />
