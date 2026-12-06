@@ -19,7 +19,8 @@ sap.ui.define([
             });
 
             this.getView().bindElement({
-                path: "odataV2>" + sProductPath,
+                path: sProductPath,
+                model: "odataV2",
                 parameters: {
                     expand: "Category,Supplier"
                 }
