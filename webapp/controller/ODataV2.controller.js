@@ -34,11 +34,20 @@ sap.ui.define([
                         .filter(aFilters);
                        
                 }, 250);
-
+               
             },
 
             onSelectionChange(oEvent) {
                 this.updateSelectionState(oEvent.getSource());
+            },
+
+            onProductPress(oEvent) {
+                const oProductContext = oEvent.getSource().getBindingContext("odataV2");
+                const sProductID = oProductContext.getProperty("ID");
+
+                this.getOwnerComponent().getRouter().navTo("RouteProduct", {
+                    ProductID: sProductID
+                });
             },
 
             onDeleteRecord(oEvent) {

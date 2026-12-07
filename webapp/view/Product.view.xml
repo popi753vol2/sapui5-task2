@@ -1,0 +1,27 @@
+<mvc:View
+    controllerName="project.controller.Product"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    <Page
+        id="productPage"
+        title="{i18n>product}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+        <content>
+            <ObjectHeader id="_IDGenObjectHeader1"
+                title="{odataV2>Name}"
+                intro="{odataV2>Description}">
+                <attributes>
+                    <ObjectAttribute id="_IDGenObjectAttribute" title="{i18n>id}" text="{odataV2>ID}" />
+                    <ObjectAttribute id="_IDGenObjectAttribute1" title="{i18n>rating}" text="{odataV2>Rating}" />
+                    <ObjectAttribute id="_IDGenObjectAttribute2" title="{i18n>price}" text="{odataV2>Price}" />
+                    <ObjectAttribute id="_IDGenObjectAttribute3" title="{i18n>category}" text="{odataV2>Category/Name}" />
+                    <ObjectAttribute id="_IDGenObjectAttribute4" title="{i18n>supplier}" text="{odataV2>Supplier/Name}" />
+                    <ObjectAttribute id="_IDGenObjectAttribute5"
+                        title="{i18n>releaseDate}"
+                        text="{path: 'odataV2>ReleaseDate', type: 'sap.ui.model.type.Date'}" />
+                </attributes>
+            </ObjectHeader>
+        </content>
+    </Page>
+</mvc:View>
