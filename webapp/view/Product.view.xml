@@ -1,27 +1,101 @@
 <mvc:View
     controllerName="project.controller.Product"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Page
-        id="productPage"
-        title="{i18n>product}"
-        showNavButton="true"
-        navButtonPress=".onNavBack">
-        <content>
-            <ObjectHeader id="_IDGenObjectHeader1"
-                title="{odataV2>Name}"
-                intro="{odataV2>Description}">
-                <attributes>
-                    <ObjectAttribute id="_IDGenObjectAttribute" title="{i18n>id}" text="{odataV2>ID}" />
-                    <ObjectAttribute id="_IDGenObjectAttribute1" title="{i18n>rating}" text="{odataV2>Rating}" />
-                    <ObjectAttribute id="_IDGenObjectAttribute2" title="{i18n>price}" text="{odataV2>Price}" />
-                    <ObjectAttribute id="_IDGenObjectAttribute3" title="{i18n>category}" text="{odataV2>Category/Name}" />
-                    <ObjectAttribute id="_IDGenObjectAttribute4" title="{i18n>supplier}" text="{odataV2>Supplier/Name}" />
-                    <ObjectAttribute id="_IDGenObjectAttribute5"
-                        title="{i18n>releaseDate}"
-                        text="{path: 'odataV2>ReleaseDate', type: 'sap.ui.model.type.Date'}" />
-                </attributes>
-            </ObjectHeader>
-        </content>
-    </Page>
+    xmlns="sap.uxap"
+    xmlns:m="sap.m"
+    xmlns:f="sap.ui.layout.form"
+    height="100%">
+    <ObjectPageLayout id="productPage" upperCaseAnchorBar="false">
+        <headerTitle>
+            <ObjectPageHeader
+                id="productHeader"
+                objectTitle="{odataV2>Name}">
+                <actions>
+                    <m:Button
+                        id="navBackButton"
+                        icon="sap-icon://nav-back"
+                        type="Transparent"
+                        press=".onNavBack" />
+                </actions>
+            </ObjectPageHeader>
+        </headerTitle>
+        <sections>
+            <ObjectPageSection id="productDetailsSection">
+                <subSections>
+                    <ObjectPageSubSection id="productDetailsSubSection" title="{i18n>detail}">
+                        <blocks>
+                            <f:SimpleForm
+                                id="productDetailsForm"
+                                editable="false"
+                                layout="ColumnLayout"
+                                columnsXL="2"
+                                columnsL="2"
+                                columnsM="1"
+                                labelSpanXL="4"
+                                labelSpanL="4"
+                                labelSpanM="4"
+                                labelSpanS="12">
+                                <f:content>
+                                    <m:Label id="_IDGenLabel6" text="{i18n>id}" />
+                                    <m:Text id="_IDGenText39" text="{odataV2>ID}" />
+                                    <m:Label id="_IDGenLabel7" text="{i18n>name}" />
+                                    <m:Text id="_IDGenText42" text="{odataV2>Name}" />
+                                    <m:Label id="_IDGenLabel8" text="{i18n>description}" />
+                                    <m:Text id="_IDGenText43" text="{odataV2>Description}" wrapping="true" />
+                                    <m:Label id="_IDGenLabel9" text="{i18n>releaseDate}" />
+                                    <m:Text id="_IDGenText44" text="{path: 'odataV2>ReleaseDate', type: 'sap.ui.model.type.Date'}" />
+                                    <m:Label id="_IDGenLabel18" text="{i18n>discontinuedDate}" />
+                                    <m:Text id="_IDGenText45" text="{path: 'odataV2>DiscontinuedDate', type: 'sap.ui.model.type.Date'}" />
+                                    <m:Label id="_IDGenLabel19" text="{i18n>rating}" />
+                                    <m:Text id="_IDGenText46" text="{odataV2>Rating}" />
+                                    <m:Label id="_IDGenLabel20" text="{i18n>price}" />
+                                    <m:Text id="_IDGenText47" text="{odataV2>Price}" />
+                                    <m:Label id="_IDGenLabel21" text="{i18n>categoryId}" />
+                                    <m:Text id="_IDGenText48" text="{odataV2>Category/ID}" />
+                                    <m:Label id="_IDGenLabel22" text="{i18n>categoryName}" />
+                                    <m:Text id="_IDGenText49" text="{odataV2>Category/Name}" />
+                                </f:content>
+                            </f:SimpleForm>
+                        </blocks>
+                    </ObjectPageSubSection>
+                </subSections>
+            </ObjectPageSection>
+            <ObjectPageSection id="supplierSection">
+                <subSections>
+                    <ObjectPageSubSection id="supplierSubSection" title="{i18n>supplier}">
+                        <blocks>
+                            <f:SimpleForm
+                                id="supplierDetailsForm"
+                                editable="false"
+                                layout="ColumnLayout"
+                                columnsXL="2"
+                                columnsL="2"
+                                columnsM="1"
+                                labelSpanXL="4"
+                                labelSpanL="4"
+                                labelSpanM="4"
+                                labelSpanS="12">
+                                <f:content>
+                                    <m:Label id="_IDGenLabel23" text="{i18n>id}" />
+                                    <m:Text id="_IDGenText50" text="{odataV2>Supplier/ID}" />
+                                    <m:Label id="_IDGenLabel24" text="{i18n>name}" />
+                                    <m:Text id="_IDGenText51" text="{odataV2>Supplier/Name}" />
+                                    <m:Label id="_IDGenLabel25" text="{i18n>street}" />
+                                    <m:Text id="_IDGenText52" text="{odataV2>Supplier/Address/Street}" />
+                                    <m:Label id="_IDGenLabel26" text="{i18n>city}" />
+                                    <m:Text id="_IDGenText53" text="{odataV2>Supplier/Address/City}" />
+                                    <m:Label id="_IDGenLabel27" text="{i18n>state}" />
+                                    <m:Text id="_IDGenText54" text="{odataV2>Supplier/Address/State}" />
+                                    <m:Label id="_IDGenLabel28" text="{i18n>zipCode}" />
+                                    <m:Text id="_IDGenText55" text="{odataV2>Supplier/Address/ZipCode}" />
+                                    <m:Label id="_IDGenLabel29" text="{i18n>country}" />
+                                    <m:Text id="_IDGenText56" text="{odataV2>Supplier/Address/Country}" />
+                                </f:content>
+                            </f:SimpleForm>
+                        </blocks>
+                    </ObjectPageSubSection>
+                </subSections>
+            </ObjectPageSection>
+        </sections>
+    </ObjectPageLayout>
 </mvc:View>
