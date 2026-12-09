@@ -1,11 +1,17 @@
 sap.ui.define([
     "project/controller/BaseController",
     "sap/ui/model/json/JSONModel",
+    "sap/ui/core/library",
     "sap/m/MessageBox",
-    "sap/m/MessageToast"
+    "sap/m/MessageToast",
+    "project/helper/Formatter"
 ],
-    (BaseController, JSONModel, MessageBox, MessageToast) => {
+    (BaseController, JSONModel, coreLibrary, MessageBox, MessageToast, Formatter) => {
+        const ValueState = coreLibrary.ValueState;
+
         return BaseController.extend("project.controller.ODataV4", {
+
+        formatter: Formatter,
 
             onInit() {
                 this.getView().setModel(new JSONModel({
@@ -72,6 +78,55 @@ sap.ui.define([
                     "/hasSelection",
                     aSelectedContexts.length > 0
                 );
+            },
+
+            async onAddProduct() {
+
+                if (!this.oDialog) {
+                    this.oDialog = await this.loadFragment({
+                        name: "project.view.fragments.AddProductDialogV4"
+                    });
+                }
+
+                this.oDialog.setModel(new JSONModel({
+                    validation: {
+                        Name: {
+                            valueState: ValueState.None,
+                            valueStateText: ""
+                        }
+                    }
+                }), "odataV4DialogUi");
+
+                const oListBinding = this.byId("productsV4Table").getBinding("items");
+
+                this.oCreateContext = oListBinding.create({
+                    Name: "",
+                    Description: "",
+                    ReleaseDate: null,
+                    DiscontinuedDate: null,
+                    Rating: NaN,
+                    Price: NaN
+                });
+
+                this.oDialog.setBindingContext(this.oCreateContext, "odataV4");
+                this.oDialog.open();
+            },
+
+            async onSaveProduct() {
+                try {
+                    await this.getModel("odataV4").submitBatch("createProduct");
+                        MessageToast.show("Record created!");
+                        this.oDialog.close();
+                        this.oCreateContext = null;
+                    
+                } catch (oError) {
+                    MessageBox.error(`Save failed: ${oError.message}`);
+                }
+            },
+
+            onCancelProduct() {
+                this.oCreateContext.delete();
+                this.oDialog.close();
             }
 
         });

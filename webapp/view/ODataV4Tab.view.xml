@@ -7,12 +7,16 @@
         id="productsV4Table"
         mode="MultiSelect"
         selectionChange=".onSelectionChange"
-        items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail'}}"
+        items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail', $$updateGroupId: 'createProduct'}}"
         noDataText="{i18n>ProductsNoData}">
 
  <headerToolbar>
             <Toolbar id="_IDGenToolbar2">
                 <Title id="_IDGenTitle2" text="{i18n>productsTableTitle}" />
+                   <Button id="addRecordButtonV4"
+                    text="{i18n>addRecord}"
+                    icon="sap-icon://add"
+                    press=".onAddProduct" />
                 <Button id="deleteRecordButtonV4"
                     text="{i18n>deleteRecord}"
                     icon="sap-icon://delete"
