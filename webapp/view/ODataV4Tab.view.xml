@@ -1,12 +1,26 @@
 <mvc:View
-    controllerName="project.controller.Main"
+        controllerName="project.controller.ODataV4"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
     xmlns="sap.m">
-    <Table  
-        id="productsV4Table" 
+    <Table
+        id="productsV4Table"
+        mode="MultiSelect"
+        selectionChange=".onSelectionChange"
         items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail'}}"
-        noDataText="{i18n>productsNoData}">
+        noDataText="{i18n>ProductsNoData}">
+
+ <headerToolbar>
+            <Toolbar id="_IDGenToolbar2">
+                <Title id="_IDGenTitle2" text="{i18n>productsTableTitle}" />
+                <Button id="deleteRecordButtonV4"
+                    text="{i18n>deleteRecord}"
+                    icon="sap-icon://delete"
+                    type="Reject"
+                    enabled="{= ${odataV4Ui>/hasSelection} &amp;&amp; !${odataV4Ui>/isDeleting} }"
+                    press=".onDeleteRecord" />
+            </Toolbar>
+        </headerToolbar>
 
         <columns>
             <Column id="_IDGenColumn"><Text id="_IDGenText26" text="{i18n>id}" /></Column>
