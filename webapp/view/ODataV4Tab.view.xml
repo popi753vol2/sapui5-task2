@@ -2,6 +2,7 @@
         controllerName="project.controller.ODataV4"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
+    core:require="{DateTimeOffset: 'sap/ui/model/odata/type/DateTimeOffset'}"
     xmlns="sap.m">
     <Table
         id="productsV4Table"
@@ -46,8 +47,8 @@
                     <Text id="_IDGenText33" text="{odataV4>ID}" />
                     <Text id="_IDGenText34" text="{odataV4>Name}" />
                     <Text id="_IDGenText35" text="{odataV4>Description}" />
-                    <Text id="_IDGenText36" text="{path: 'odataV4>ReleaseDate', formatter: '.formatter.formatDate', targetType:'any'}" />
-                    <Text id="_IDGenText37" text="{path: 'odataV4>DiscontinuedDate', formatter: '.formatter.formatDate', targetType:'any'}" />
+                    <Text id="_IDGenText36" text="{path: 'odataV4>ReleaseDate', type: 'DateTimeOffset', constraints: {V4: true, nullable: false, precision: 3}, formatOptions: {pattern: 'MMM d, yyyy'}}" />
+                    <Text id="_IDGenText37" text="{path: 'odataV4>DiscontinuedDate', type: 'DateTimeOffset', constraints: {V4: true, nullable: true, precision: 3}, formatOptions: {pattern: 'MMM d, yyyy'}}" />
                     <Text id="_IDGenText38" text="{odataV4>Rating}" />
                     <ObjectNumber id="_IDGenObjectNumber2" number="{odataV4>Price}" />
                     <VBox id="_IDGenVBoxCategories" items="{odataV4>Categories}">

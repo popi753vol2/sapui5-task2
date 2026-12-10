@@ -11,8 +11,6 @@ sap.ui.define([
 
         return BaseController.extend("project.controller.ODataV4", {
 
-            formatter: Formatter,
-
             onInit() {
                 this.getView().setModel(new JSONModel({
                     hasSelection: false,
