@@ -58,8 +58,7 @@ sap.ui.define([
                     const pBatchRequest = oModel.submitBatch(sGroupId);
                     await pBatchRequest;
 
-                    oTable.removeSelections(true);
-                    oUiModel.setProperty("/hasSelection", false);
+                    this.updateSelectionState(oTable);
                     MessageToast.show(this.getText("deleteRecordsSuccess"));
                 } catch (oError) {
                     MessageBox.error(
