@@ -11,7 +11,7 @@ sap.ui.define([
 
         return BaseController.extend("project.controller.ODataV4", {
 
-        formatter: Formatter,
+            formatter: Formatter,
 
             onInit() {
                 this.getView().setModel(new JSONModel({
@@ -81,52 +81,118 @@ sap.ui.define([
             },
 
             async onAddProduct() {
+                this.openDialog();
+            },
 
+            async onEditProduct(oEvent) {
+                const oContext = oEvent.getSource().getBindingContext("odataV4");
+                this.openDialog(oContext);
+            },
+
+            async openDialog(oProductContext) {
                 if (!this.oDialog) {
                     this.oDialog = await this.loadFragment({
                         name: "project.view.fragments.AddProductDialogV4"
                     });
+                    this.oDialog.setModel(new JSONModel({}), "odataV4DialogUi");
                 }
 
-                this.oDialog.setModel(new JSONModel({
-                    validation: {
-                        Name: {
-                            valueState: ValueState.None,
-                            valueStateText: ""
-                        }
-                    }
-                }), "odataV4DialogUi");
+                this.oDialog.getModel("odataV4DialogUi").setData({
+                    validation: {},
+                    bEditMode: Boolean(oProductContext)
+                });
 
                 const oListBinding = this.byId("productsV4Table").getBinding("items");
 
-                this.oCreateContext = oListBinding.create({
-                    Name: "",
-                    Description: "",
-                    ReleaseDate: null,
-                    DiscontinuedDate: null,
-                    Rating: NaN,
-                    Price: NaN
-                });
+                if (oProductContext) {
+                    this.oCreateContext = oProductContext;
+                } else {
+                    this.oCreateContext = oListBinding.create({
+                        Name: "",
+                        Description: "",
+                        ReleaseDate: null,
+                        DiscontinuedDate: null,
+                        Rating: NaN,
+                        Price: NaN
+                    });
+                }
 
                 this.oDialog.setBindingContext(this.oCreateContext, "odataV4");
                 this.oDialog.open();
             },
 
             async onSaveProduct() {
+                const oProductContext = this.oDialog.getBindingContext("odataV4");
+                if (!oProductContext) {
+                    MessageBox.error(this.getText("saveRecordsFailed", [this.getText("product")]));
+                    return;
+                }
+                const oData = oProductContext.getObject();
+                const oUiModel = this.oDialog.getModel("odataV4DialogUi");
+
+                const sName = oData.Name.trim();
+                const sDescription = oData.Description.trim();
+                const oReleaseDate = new Date(oData.ReleaseDate);
+                const oDiscontinuedDate = new Date(oData.DiscontinuedDate);
+
+                const sRating = String(oData.Rating).trim();
+                const iRating = Number(sRating);
+                const sPrice = String(oData.Price).trim();
+                const iPrice = Number(sPrice);
+
+                const bReleaseDateIsValid = oReleaseDate instanceof Date;
+                const bDiscontinuedDateIsValid = oDiscontinuedDate instanceof Date;
+
+                const bValidDates = oReleaseDate < oDiscontinuedDate;
+
+                const aValidation = [
+                    ["Name", Boolean(sName), "fieldRequired"],
+                    ["Description", Boolean(sDescription), "fieldRequired"],
+                    ["ReleaseDate", bReleaseDateIsValid, "fieldRequired"],
+                    ["ReleaseDate", bValidDates, "dateInvalid"],
+                    ["DiscontinuedDate", bDiscontinuedDateIsValid, "fieldRequired"],
+                    ["DiscontinuedDate", bValidDates, "dateInvalid"],
+                    ["Rating", Boolean(sRating) && Number.isInteger(iRating) && iRating >= 0, "fieldRequired"],
+                    ["Price", Boolean(sPrice) && !isNaN(iPrice) && iPrice >= 0, "fieldRequired"]
+                ];
+
+                const oValidation = {};
+                let bIsValid = true;
+
+                aValidation.forEach(([sField, bFieldValid, sErrorKey]) => {
+                    oValidation[sField] = {
+                        valueState: bFieldValid ? ValueState.None : ValueState.Error,
+                        valueStateText: bFieldValid ? "" : this.getText(sErrorKey)
+                    };
+
+                    bIsValid = bIsValid && bFieldValid;
+                });
+                oUiModel.setProperty("/validation", oValidation);
+
+                if (!bIsValid) {
+                    MessageBox.error(this.getText("saveValidationMessage", [this.getText("product")]));
+                    return;
+                }
+
                 try {
-                    await this.getModel("odataV4").submitBatch("createProduct");
-                        MessageToast.show("Record created!");
-                        this.oDialog.close();
-                        this.oCreateContext = null;
-                    
+                    await this.getModel("odataV4").submitBatch("saveProduct");
+                    MessageToast.show(this.getText("saveRecordsSuccess", [this.getText("product")]));
+                    this.oDialog.close();
+                    this.oCreateContext = null;
+
                 } catch (oError) {
-                    MessageBox.error(`Save failed: ${oError.message}`);
+                    MessageBox.error(
+                        oError && oError.message ||
+                        this.getText("saveRecordsFailed", [this.getText("product")])
+                    );
                 }
             },
 
             onCancelProduct() {
-                this.oCreateContext.delete();
                 this.oDialog.close();
+                if (!this.oDialog.getModel("odataV4DialogUi").getProperty("/bEditMode")) {
+                    this.oCreateContext.delete();
+                }
             }
 
         });
