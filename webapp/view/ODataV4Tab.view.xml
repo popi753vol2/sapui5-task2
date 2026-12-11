@@ -1,12 +1,31 @@
 <mvc:View
-    controllerName="project.controller.Main"
+        controllerName="project.controller.ODataV4"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns:core="sap.ui.core"
+    core:require="{DateTimeOffset: 'sap/ui/model/odata/type/DateTimeOffset'}"
     xmlns="sap.m">
-    <Table  
-        id="productsV4Table" 
-        items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail'}}"
-        noDataText="{i18n>productsNoData}">
+    <Table
+        id="productsV4Table"
+        mode="MultiSelect"
+        selectionChange=".onSelectionChange"
+        items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail', $$updateGroupId: 'saveProduct'}}"
+        noDataText="{i18n>ProductsNoData}">
+
+ <headerToolbar>
+            <Toolbar id="_IDGenToolbar2">
+                <Title id="_IDGenTitle2" text="{i18n>productsTableTitle}" />
+                   <Button id="addRecordButtonV4"
+                    text="{i18n>addRecord}"
+                    icon="sap-icon://add"
+                    press=".onAddProduct" />
+                <Button id="deleteRecordButtonV4"
+                    text="{i18n>deleteRecord}"
+                    icon="sap-icon://delete"
+                    type="Reject"
+                    enabled="{= ${odataV4Ui>/hasSelection} &amp;&amp; !${odataV4Ui>/isDeleting} }"
+                    press=".onDeleteRecord" />
+            </Toolbar>
+        </headerToolbar>
 
         <columns>
             <Column id="_IDGenColumn"><Text id="_IDGenText26" text="{i18n>id}" /></Column>
@@ -19,6 +38,7 @@
              <Column id="_IDGenColumn1252"><Text id="_IDGenText1912223" text="{i18n>category}" /></Column>
             <Column id="_IDGenColumn15213"><Text id="_IDGenText192123" text="{i18n>supplier}" /></Column>
             <Column id="_IDGenColumn152131"><Text id="_IDGenText1921123" text="{i18n>detail}" /></Column>
+            <Column id="editProductColumn"><Text id="_IDGenText57" text="{i18n>actions}" /></Column>
 
         </columns>
         <items>
@@ -27,8 +47,8 @@
                     <Text id="_IDGenText33" text="{odataV4>ID}" />
                     <Text id="_IDGenText34" text="{odataV4>Name}" />
                     <Text id="_IDGenText35" text="{odataV4>Description}" />
-                    <Text id="_IDGenText36" text="{path: 'odataV4>ReleaseDate', formatter: '.formatter.formatDate', targetType:'any'}" />
-                    <Text id="_IDGenText37" text="{path: 'odataV4>DiscontinuedDate', formatter: '.formatter.formatDate', targetType:'any'}" />
+                    <Text id="_IDGenText36" text="{path: 'odataV4>ReleaseDate', type: 'DateTimeOffset', constraints: {V4: true, nullable: false, precision: 3}, formatOptions: {pattern: 'MMM d, yyyy'}}" />
+                    <Text id="_IDGenText37" text="{path: 'odataV4>DiscontinuedDate', type: 'DateTimeOffset', constraints: {V4: true, nullable: true, precision: 3}, formatOptions: {pattern: 'MMM d, yyyy'}}" />
                     <Text id="_IDGenText38" text="{odataV4>Rating}" />
                     <ObjectNumber id="_IDGenObjectNumber2" number="{odataV4>Price}" />
                     <VBox id="_IDGenVBoxCategories" items="{odataV4>Categories}">
@@ -36,6 +56,7 @@
                     </VBox>
                     <Text id="_IDGenText40" text="{odataV4>Supplier/Name}" />
                     <Text id="_IDGenText41" text="{odataV4>ProductDetail/Details}" />
+                    <Button id="_IDGenButton7" text="{i18n>edit}" press=".onEditProduct" />
 
                 </cells>
             </ColumnListItem>
