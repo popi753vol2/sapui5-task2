@@ -99,12 +99,24 @@ sap.ui.define([
                     bEditMode: Boolean(oProductContext)
                 });
 
-                const oListBinding = this.byId("productsV4Table").getBinding("items");
-
+                const oModel = this.getModel("odataV4");
                 if (oProductContext) {
-                    this.oCreateContext = oProductContext;
+                    const oData = oProductContext.getObject();
+                    const oContextBinding = oModel.bindContext(`/Products(${oData.ID})`, null,{
+                        $$updateGroupId: "saveProduct"
+                    }
+                    );
+                    const oContext = oContextBinding.getBoundContext();
+                    this.oDialogContext = oContext;
                 } else {
-                    this.oCreateContext = oListBinding.create({
+                    const oCreateListBinding = oModel.bindList(
+                        "/Products",
+                        null,
+                        null,
+                        null,
+                        { $$updateGroupId: "saveProduct" }
+                    );
+                    this.oDialogContext = oCreateListBinding.create({
                         Name: "",
                         Description: "",
                         ReleaseDate: null,
@@ -114,7 +126,7 @@ sap.ui.define([
                     });
                 }
 
-                this.oDialog.setBindingContext(this.oCreateContext, "odataV4");
+                this.oDialog.setBindingContext(this.oDialogContext, "odataV4");
                 this.oDialog.open();
             },
 
@@ -173,9 +185,11 @@ sap.ui.define([
 
                 try {
                     await this.getModel("odataV4").submitBatch("saveProduct");
+
+                    this.byId("productsV4Table").getBinding("items").refresh();
                     MessageToast.show(this.getText("saveRecordsSuccess", [this.getText("product")]));
                     this.oDialog.close();
-                    this.oCreateContext = null;
+                    this.oDialogContext = null;
 
                 } catch (oError) {
                     MessageBox.error(
@@ -185,11 +199,9 @@ sap.ui.define([
                 }
             },
 
-            onCancelProduct() {
+            async onCancelProduct() {
                 this.oDialog.close();
-                if (!this.oDialog.getModel("odataV4DialogUi").getProperty("/bEditMode")) {
-                    this.oCreateContext.delete();
-                }
+                this.oDialogContext = null;
             }
 
         });
