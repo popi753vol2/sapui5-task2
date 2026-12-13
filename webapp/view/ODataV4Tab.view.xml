@@ -9,7 +9,7 @@
         mode="MultiSelect"
         selectionChange=".onSelectionChange"
         items="{path: 'odataV4>/Products', parameters: {expand: 'Categories,Supplier,ProductDetail', $$updateGroupId: 'saveProduct'}}"
-        noDataText="{i18n>ProductsNoData}">
+        noDataText="{i18n>productsNoData}">
 
  <headerToolbar>
             <Toolbar id="_IDGenToolbar2">

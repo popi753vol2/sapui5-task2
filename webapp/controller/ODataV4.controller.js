@@ -201,6 +201,7 @@ sap.ui.define([
 
             async onCancelProduct() {
                 this.oDialog.close();
+                this.oDialogContext.delete();
                 this.oDialogContext = null;
             }
 
