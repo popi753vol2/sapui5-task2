@@ -102,7 +102,7 @@ sap.ui.define([
                 const oModel = this.getModel("odataV4");
                 if (oProductContext) {
                     const oData = oProductContext.getObject();
-                    const oContextBinding = oModel.bindContext(`/Products(${oData.ID})`, null,{
+                    const oContextBinding = oModel.bindContext(`/Products(${oData.ID})`, null, {
                         $$updateGroupId: "saveProduct"
                     }
                     );
@@ -201,7 +201,9 @@ sap.ui.define([
 
             async onCancelProduct() {
                 this.oDialog.close();
-                this.oDialogContext.delete();
+                if (!this.oDialog.getModel("odataV4DialogUi").getProperty("/bEditMode")) {
+                    await this.oDialogContext.delete();
+                }
                 this.oDialogContext = null;
             }
 
