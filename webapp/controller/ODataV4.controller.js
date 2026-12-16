@@ -204,6 +204,7 @@ sap.ui.define([
                 if (!this.oDialog.getModel("odataV4DialogUi").getProperty("/bEditMode")) {
                     await this.oDialogContext.delete();
                 }
+                await this.getModel("odataV4").resetChanges("saveProduct");
                 this.oDialogContext = null;
             }
 
